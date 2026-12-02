@@ -7,8 +7,8 @@ import { ListMessageDTO, sendMessageDTO, startConversationDTO } from "./chat.dto
 const router = Router();
 
 router.get('/', isAuthenticated, list);
-router.get('/:id/messages', isAuthenticated, validate(ListMessageDTO, 'query'), messageId);
 router.post('/', isAuthenticated, validate(startConversationDTO, 'body'), create);
+router.get('/:id/messages', isAuthenticated, validate(ListMessageDTO, 'query'), messageId);
 router.post('/:id/messages', isAuthenticated, validate(sendMessageDTO, 'body'), createMessage);
 
 export default router;

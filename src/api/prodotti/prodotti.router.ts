@@ -7,10 +7,10 @@ import { addProductDTO, ChangeStatusDTO, ListMineDTO, ListProductDTO, updateProd
 const router = Router();
 
 router.get('/', isAuthenticated, validate(ListProductDTO, 'query'), list);
-router.get('/:id', isAuthenticated, validate(ListProductDTO, 'params'), productId);
 router.get('/mine', isAuthenticated, validate(ListMineDTO, 'query'), mine);
 router.get('/seller/:id', isAuthenticated, validate(ListProductDTO, 'query'), seller);
 router.get('/category', isAuthenticated, category);
+router.get('/:id', isAuthenticated, validate(ListProductDTO, 'params'), productId);
 router.post('/', isAuthenticated, validate(addProductDTO, 'body'), create);
 router.post('/images/sign', isAuthenticated, signImage);
 router.put('/:id', isAuthenticated, validate(updateProductDTO, 'body'), update);

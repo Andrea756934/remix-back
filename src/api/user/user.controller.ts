@@ -51,6 +51,16 @@ export const update = async (req: TypedRequest, res: Response, next: NextFunctio
     }
 }
 
+export const changePassword = async (req: TypedRequest, res: Response, next: NextFunction) => {
+    try {
+        let results = await userService.modificaPassword((req.user as user).id, req.body);
+        res.json(results);
+    }
+    catch (err) {
+        next(err);
+    }
+}
+
 export const remove = async (req: TypedRequest, res: Response, next: NextFunction) => {
     try {
         let results = await userService.deleteAccount((req.user! as user).id, req.body);

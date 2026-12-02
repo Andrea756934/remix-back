@@ -25,6 +25,8 @@ export type order = {
     buyer: string | user,
     seller: string | user,
     amount: number,
+    platformFee: number,
+    sellerAmount: number,
     currency: string,
     status: orderStatus,
     shippingAddress: shippingAddress,

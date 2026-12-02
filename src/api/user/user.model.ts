@@ -13,8 +13,7 @@ const userSchema = new Schema<user>({
     firstName: String,
     lastName: String,
     picture: String,
-    // select: false: l'email si carica solo con .select('+email')
-    email: { type: String, lowercase: true, trim: true, select: false },
+    email: { type: String, lowercase: true },
     createdAt: { type: Date, default: Date.now },
     addresses: { type: [addressSchema], default: [] },
     deletedAt: { type: Date }

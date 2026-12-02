@@ -6,8 +6,11 @@ import cloudinary from "../../utils/cloudinary/cloudinary";
 import { ProductNotAvailableError } from "../../errors/product-not-available.error";
 
 export class productService {
-    async find(filters: ListProductDTO): Promise<ProductList> {
-        return this.listBy(filters, { status: 'active' });
+    async find(filters: ListProductDTO, userId?: string): Promise<ProductList> {
+        return this.listBy(filters, {
+            status: 'active',
+            ...(userId && { idSeller: { $ne: userId } })
+        });
     }
 
     async findMine(idSeller: string, filters: ListMineDTO): Promise<ProductList> {
@@ -128,7 +131,7 @@ export class productService {
         const limit = filters.limit ?? 20;
 
         const filter = {
-            status: 'active',
+            ...base,
             ...(search && { $text: { $search: search } }),
             ...(category && { category }),
             ...(condition && { condition }),

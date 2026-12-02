@@ -9,6 +9,8 @@ import { invalidOrderStateError } from "../../errors/invalid-order-state.error";
 import { selfPurchaseError } from "../../errors/self-purchase.error";
 import { paymentError } from "../../errors/payment.error";
 
+const FEE_PERCENT = Number(process.env.PLATFORM_FEE_PERCENT ?? 5);
+
 export class orderService {
     async find(userId: string, filters: ListOrdersDTO): Promise<orderList> {
         const { role, status } = filters;
@@ -68,6 +70,7 @@ export class orderService {
         }
 
         const price = Math.round(product.price * 100);
+        const platformFee = Math.round(price * FEE_PERCENT / 100);
 
         const order = await orderModel.create({
             product: product._id,
@@ -78,7 +81,9 @@ export class orderService {
             },
             buyer: buyerId,
             seller: product.idSeller,
-            amount: price,
+            amount: price + platformFee,
+            platformFee,
+            sellerAmount: price,
             shippingAddress: data.shippingAddress
         });
 

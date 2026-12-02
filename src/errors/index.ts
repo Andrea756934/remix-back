@@ -10,6 +10,8 @@ import { selfConversationHandler } from "./self-conversation.error";
 import { selfPurchaseHandler } from "./self-purchase.error";
 import { InvalidPasswordHandler } from "./invalid-password.error";
 import { ActiveOrdersHandler } from "./active-orders.error";
+import { PasswordMismatchHandler } from "./password-mismatch.error";
+import { SamePasswordHandler } from "./same-password.error";
 
 export const errorHandlers = [
     notFoundHandler,
@@ -23,5 +25,7 @@ export const errorHandlers = [
     reviewNotAllowedHandler,
     selfConversationHandler,
     selfPurchaseHandler,
-    ActiveOrdersHandler
+    ActiveOrdersHandler,
+    PasswordMismatchHandler,
+    SamePasswordHandler
 ];

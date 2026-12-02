@@ -22,6 +22,8 @@ const orderSchema = new Schema<orderDocument>({
     buyer: { type: Schema.Types.ObjectId, ref: 'user' },
     seller: { type: Schema.Types.ObjectId, ref: 'user' },
     amount: { type: Number, min: 1 },
+    platformFee: { type: Number, min: 0 },
+    sellerAmount: { type: Number, min: 0 },
     currency: { type: String, default: 'eur' },
     status: { type: String, enum: ORDER_STATUS, default: 'pending' },
     shippingAddress: {
@@ -61,6 +63,8 @@ const transform = (_: any, ret: any) => ({
     buyer: ret.buyer,
     seller: ret.seller,
     amount: ret.amount,
+    platformFee: ret.platformFee,
+    sellerAmount: ret.sellerAmount,
     currency: ret.currency,
     status: ret.status,
     shippingAddress: ret.shippingAddress,

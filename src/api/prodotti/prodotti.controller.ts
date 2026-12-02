@@ -6,8 +6,9 @@ import { user } from "../user/user.entity";
 
 export const list = async (req: TypedRequest, res: Response, next: NextFunction) => {
     try {
-        let results = await productService.find(req.query as ListProductDTO);
+        let results = await productService.find(req.query as ListProductDTO, (req.user as user).id);
         res.json(results);
+        console.log('USER:', (req.user as user).id);
     }
     catch (err) {
         next(err);

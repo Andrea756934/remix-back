@@ -2,13 +2,15 @@ import { NotFoundError } from "../../errors/not-found.error";
 import { userExistsError } from "../../errors/user-exists.error";
 import { InvalidPasswordError } from "../../errors/invalid-password.error";
 import { ActiveOrdersError } from "../../errors/active-orders.error";
+import { PasswordMismatchError } from "../../errors/password-mismatch.error";
 import { userIdentityModel } from "../../utils/auth/local/user-identity.model";
 import { orderModel } from "../orders/orders.model";
 import { productModel } from "../prodotti/prodotti.model";
 import { Address, user } from "./user.entity";
 import { userModel } from "./user.model";
-import { updateProfileDTO, deleteAccountDTO } from "./user.dto";
+import { updateProfileDTO, deleteAccountDTO, changePasswordDTO } from "./user.dto";
 import * as bcrypt from 'bcrypt';
+import { SamePasswordError } from "../../errors/same-password.error";
 
 export class userService {
     async find(): Promise<user[]> {
@@ -75,6 +77,29 @@ export class userService {
 
         await found.save();
         return found;
+    }
+
+    async modificaPassword(id: string, data: changePasswordDTO): Promise<void> {
+        if (data.nuovaPassword !== data.confermaNuovaPassword) {
+            throw new PasswordMismatchError();
+        }
+
+        const identity: any = await userIdentityModel.findOne({ user: id as any, provider: 'local' });
+        if (!identity) {
+            throw new NotFoundError();
+        }
+
+        const validPassword = await bcrypt.compare(data.vecchiaPassword, identity.credentials.hashedpassword);
+        if (!validPassword) {
+            throw new InvalidPasswordError();
+        }
+
+        if (data.vecchiaPassword === data.nuovaPassword) {
+            throw new SamePasswordError();
+        }
+
+        identity.credentials.hashedpassword = await bcrypt.hash(data.nuovaPassword, 10);
+        await identity.save();
     }
 
     async deleteAccount(id: string, data: deleteAccountDTO): Promise<void> {

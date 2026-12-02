@@ -12,7 +12,7 @@ router.use('/product', productRouter);
 router.use('/chat', chatRouter);
 router.use('/order', orderRouter);
 router.use('/user', userRouter);
-router.use('/:id/review', reviewRouter);
+router.use('/review/:id', reviewRouter);
 router.use(authRouter);
 
 export default router;

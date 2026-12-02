@@ -3,6 +3,7 @@ import { Conversation, Message, MessageList } from "./chat.entity";
 import { productModel } from "../prodotti/prodotti.model";
 import { NotFoundError } from "../../errors/not-found.error";
 import { selfConversationError } from "../../errors/self-conversation.error";
+import { emitToUser } from "../../utils/socket/socket";
 import { Types } from "mongoose";
 
 export class chatService {
@@ -36,10 +37,16 @@ export class chatService {
         limit: number = 20): Promise<MessageList> {
         const conversation = await this.participantConversation(conversationId, userId);
 
-        await MessageModel.updateMany(
+        //aprendo la conversazione i messaggi dell'altro risultano letti
+        const read = await MessageModel.updateMany(
             { conversation: conversation._id, sender: { $ne: userId }, read: false },
             { read: true }
         );
+
+        //se qualcosa è cambiato avviso l'altro partecipante in tempo reale
+        if (read.modifiedCount > 0) {
+            emitToUser(this.recipient(conversation, userId), 'message:read', { conversation: conversationId });
+        }
 
         const [messages, total] = await Promise.all([
             MessageModel.find({ conversation: conversation._id })
@@ -102,7 +109,12 @@ export class chatService {
         conversation.lastMessageAt = message.createdAt;
         await conversation.save();
 
-        return this.messageResponse(message);
+        const response = this.messageResponse(message);
+
+        //push in tempo reale all'altro partecipante
+        emitToUser(this.recipient(conversation, userId), 'message:new', response);
+
+        return response;
     }
 
     private async participantConversation(conversationId: string, userId: string) {
@@ -129,6 +141,12 @@ export class chatService {
 
     private messageResponse(message: any): Message {
         return message.toObject() as Message;
+    }
+
+    private recipient(conversation: any, userId: string): string {
+        return conversation.buyer.toString() === userId
+            ? conversation.seller.toString()
+            : conversation.buyer.toString();
     }
 }
 
