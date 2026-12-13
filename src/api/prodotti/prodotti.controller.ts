@@ -1,7 +1,7 @@
-import { Request, Response, NextFunction } from "express";
+import { Response, NextFunction } from "express";
 import { TypedRequest } from "../../utils/typed-request.interface";
 import productService from "./prodotti.service";
-import { addProductDTO, updateProductDTO, ListProductDTO, ListMineDTO } from "./prodotti.dto";
+import { ListProductDTO, ListMineDTO } from "./prodotti.dto";
 import { user } from "../user/user.entity";
 
 export const list = async (req: TypedRequest, res: Response, next: NextFunction) => {

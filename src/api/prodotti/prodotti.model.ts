@@ -42,7 +42,7 @@ ProductSchema.index({ status: 1, createdAt: -1 });
 
 const transform = (_: any, ret: any) => ({
     id: ret.id,
-    isSeller: ret.idSeller,
+    idSeller: ret.idSeller,
     title: ret.title,
     description: ret.description,
     price: ret.price,

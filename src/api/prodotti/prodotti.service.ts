@@ -121,6 +121,25 @@ export class productService {
         };
     }
 
+    private searchFilter(search?: string) {
+        const term = search?.trim();
+        if (!term) {
+            return {};
+        }
+
+        // niente caratteri speciali di regex: il termine è sempre cercato lentamente
+        const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+
+        return {
+            $or: [
+                { title: regex },
+                { description: regex },
+                { brand: regex },
+                { category: regex }
+            ]
+        };
+    }
+
     private productResponse(product: any): Product {
         return product.toObject() as Product
     }
@@ -132,7 +151,7 @@ export class productService {
 
         const filter = {
             ...base,
-            ...(search && { $text: { $search: search } }),
+            ...this.searchFilter(search),
             ...(category && { category }),
             ...(condition && { condition }),
             ...this.priceFilter(minPrice, maxPrice)
@@ -144,18 +163,12 @@ export class productService {
             price_desc: { price: -1 }
         } as const
 
-        const sortBy = search && !filters.sort
-            ? { score: { $meta: 'textScore' } }
-            : sortOptions[sort];
+        const sortBy = sortOptions[sort];
 
         const query = productModel.find(filter)
             .sort(sortBy as any)
             .skip((page - 1) * limit)
             .limit(limit);
-
-        if (search) {
-            query.select({ score: { $meta: 'textScore' } });
-        }
 
         const [products, total] = await Promise.all([
             query,

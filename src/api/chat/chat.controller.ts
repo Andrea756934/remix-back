@@ -16,8 +16,8 @@ export const list = async (req: TypedRequest, res: Response, next: NextFunction)
 export const messageId = async (req: TypedRequest, res: Response, next: NextFunction) => {
     try {
         const id = req.params.id as string;
-        const page = req.query.page ? Number(req.body.page) : undefined;
-        const limit = req.query.limit ? Number(req.body.limit) : undefined;
+        const page = req.query.page ? Number(req.query.page) : undefined;
+        const limit = req.query.limit ? Number(req.query.limit) : undefined;
 
         let results = await chatService.getMessage(id, (req.user as user).id, page, limit);
         res.json(results);
